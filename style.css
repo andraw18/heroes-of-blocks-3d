@@ -46,3 +46,19 @@ article{padding:18px max(17px,6vw) 14px;overflow:visible;border:none}h1{font-siz
 @media(max-width:480px){.division{display:none}.git{margin-left:auto}.angle button{font-size:13px;padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .list a img{object-fit:contain;mix-blend-mode:normal}.list a:not([aria-current=true]):not(:hover){background:#08111f}.list{grid-auto-rows:max-content;align-content:start}.static .field{isolation:auto}.static #fallback{mix-blend-mode:screen;object-fit:contain}.message{z-index:3}
+
+#art{position:absolute;top:20px;left:16px;background:#0b1c2edb;border:1px solid #284158;font-size:14px;padding:8px 13px;color:#c4dfef}
+#art:hover,#art[aria-pressed=true]{color:var(--cyan);border-color:#2786ac}
+#fallback{max-width:100%;object-fit:contain;mix-blend-mode:screen}
+.original canvas,.original .tools,.original .guide,.original .hint,.static #art{visibility:hidden!important}
+.original .field{background:radial-gradient(ellipse,#16314c,#08121f)}
+.original #fallback{transform:scale(1.28);z-index:0}
+.original .angle,.original #art{z-index:1}
+@media(min-width:1200px){
+ main{grid-template-columns:clamp(282px,22vw,350px) minmax(0,1fr) clamp(284px,23vw,360px)}
+ .list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 5px}
+ .list a{padding:3px 0 10px;font-size:14px}.list a img{height:clamp(62px,calc((100dvh - 405px)/6),105px)}
+}
+@media(max-width:860px){#art{top:12px;left:10px;font-size:13px;padding:6px 9px}.stage{height:clamp(329px,44svh,575px)}.guide{bottom:11%}canvas,#fallback{height:86%}.list img{scroll-snap-align:none}}
+
+#fallback,.original #fallback{max-width:none;transform:none}.original .hint{display:flex;visibility:hidden}@media(max-width:860px){.original .hint{display:none}}
