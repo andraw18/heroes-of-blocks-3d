@@ -103,51 +103,52 @@ const heroes=[
   "name": "Block",
   "id": "robot",
   "title": "Блок",
-  "nv": 145297,
-  "faces": 290794,
+  "nv": 83361,
+  "faces": 166758,
   "print_mm": [
-   67.5,
-   39.0,
+   69.5,
+   27.6,
    70.0
   ],
   "palettes": {
    "4": [
-    "#11182D",
-    "#075AE6",
-    "#FFCA10",
-    "#00C8EE"
+    "#0b1026",
+    "#104bce",
+    "#ffbe10",
+    "#05d6fa"
    ],
    "8": [
-    "#11182D",
-    "#075AE6",
-    "#FFCA10",
-    "#00C8EE",
-    "#FB253E",
-    "#B027E2",
-    "#1DD452",
-    "#FF8215"
+    "#0b1026",
+    "#104bce",
+    "#ffbe10",
+    "#05d6fa",
+    "#f21b43",
+    "#ad22cf",
+    "#16c851",
+    "#ff8019"
    ]
   },
   "files": {
    "0": [
     "Block-70mm.3mf",
-    4246020
+    2353039
    ],
    "4": [
     "Block-70mm_4.3mf",
-    4405669
+    2432133
    ],
    "8": [
     "Block-70mm_8.3mf",
-    4413955
+    2435336
    ],
    "stl": [
     "Block-70mm.stl",
-    14539784
+    8337984
    ]
   },
   "angle": 0,
-  "yaw": 0
+  "yaw": 13,
+  "revision": 4
  },
  {
   "name": "Klep",
@@ -459,11 +460,11 @@ const heroes=[
   "name": "Nit",
   "id": "spider",
   "title": "Нить",
-  "nv": 126228,
-  "faces": 252520,
+  "nv": 126232,
+  "faces": 252512,
   "print_mm": [
-   93.1,
-   84.2,
+   96.4,
+   72.6,
    70.0
   ],
   "palettes": {
@@ -487,31 +488,31 @@ const heroes=[
   "files": {
    "0": [
     "Nit-70mm.3mf",
-    3521483
+    3470961
    ],
    "4": [
     "Nit-70mm_4.3mf",
-    3641585
+    3592343
    ],
    "8": [
     "Nit-70mm_8.3mf",
-    3647014
+    3598647
    ],
    "stl": [
     "Nit-70mm.stl",
-    12626084
+    12625684
    ]
   },
   "angle": 0,
   "yaw": -22,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Batis",
   "id": "diver",
   "title": "Батис",
-  "nv": 92757,
-  "faces": 185590,
+  "nv": 92759,
+  "faces": 185594,
   "print_mm": [
    64.7,
    37.0,
@@ -538,31 +539,31 @@ const heroes=[
   "files": {
    "0": [
     "Batis-70mm.3mf",
-    2508513
+    2510827
    ],
    "4": [
     "Batis-70mm_4.3mf",
-    2590389
+    2592867
    ],
    "8": [
     "Batis-70mm_8.3mf",
-    2593362
+    2595803
    ],
    "stl": [
     "Batis-70mm.stl",
-    9279584
+    9279784
    ]
   },
   "angle": 0,
   "yaw": 28,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Orbit",
   "id": "astronaut",
   "title": "Орбит",
-  "nv": 85179,
-  "faces": 170458,
+  "nv": 85008,
+  "faces": 170116,
   "print_mm": [
    71.0,
    65.2,
@@ -589,34 +590,34 @@ const heroes=[
   "files": {
    "0": [
     "Orbit-70mm.3mf",
-    2398073
+    2389739
    ],
    "4": [
     "Orbit-70mm_4.3mf",
-    2476173
+    2468022
    ],
    "8": [
     "Orbit-70mm_8.3mf",
-    2478577
+    2470228
    ],
    "stl": [
     "Orbit-70mm.stl",
-    8522984
+    8505884
    ]
   },
   "angle": 0,
   "yaw": 26,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Titan",
   "id": "golem",
   "title": "Титан",
-  "nv": 62570,
-  "faces": 125252,
+  "nv": 62177,
+  "faces": 124458,
   "print_mm": [
-   102.6,
-   39.8,
+   103.3,
+   40.1,
    70.0
   ],
   "palettes": {
@@ -640,31 +641,31 @@ const heroes=[
   "files": {
    "0": [
     "Titan-70mm.3mf",
-    1810997
+    1788063
    ],
    "4": [
     "Titan-70mm_4.3mf",
-    1867528
+    1844856
    ],
    "8": [
     "Titan-70mm_8.3mf",
-    1872659
+    1849803
    ],
    "stl": [
     "Titan-70mm.stl",
-    6262684
+    6222984
    ]
   },
   "angle": 0,
   "yaw": 11,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Kern",
   "id": "turtle",
   "title": "Керн",
-  "nv": 75964,
-  "faces": 151980,
+  "nv": 75427,
+  "faces": 150906,
   "print_mm": [
    71.8,
    69.9,
@@ -691,31 +692,31 @@ const heroes=[
   "files": {
    "0": [
     "Kern-70mm.3mf",
-    2158538
+    2140809
    ],
    "4": [
     "Kern-70mm_4.3mf",
-    2225968
+    2207610
    ],
    "8": [
     "Kern-70mm_8.3mf",
-    2227455
+    2209149
    ],
    "stl": [
     "Kern-70mm.stl",
-    7599084
+    7545384
    ]
   },
   "angle": 0,
   "yaw": 28,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Runa",
   "id": "owl",
   "title": "Руна",
-  "nv": 97657,
-  "faces": 195490,
+  "nv": 97726,
+  "faces": 195616,
   "print_mm": [
    102.3,
    46.5,
@@ -742,34 +743,34 @@ const heroes=[
   "files": {
    "0": [
     "Runa-70mm.3mf",
-    2781649
+    2783488
    ],
    "4": [
     "Runa-70mm_4.3mf",
-    2869148
+    2870883
    ],
    "8": [
     "Runa-70mm_8.3mf",
-    2872391
+    2874183
    ],
    "stl": [
     "Runa-70mm.stl",
-    9774584
+    9780884
    ]
   },
   "angle": 0,
   "yaw": 4,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Shift",
   "id": "mech-shift",
   "title": "Шифт",
-  "nv": 75739,
-  "faces": 151586,
+  "nv": 75490,
+  "faces": 151096,
   "print_mm": [
-   55.4,
-   25.0,
+   56.5,
+   26.8,
    70.0
   ],
   "palettes": {
@@ -793,34 +794,34 @@ const heroes=[
   "files": {
    "0": [
     "Shift-70mm.3mf",
-    2203074
+    2187898
    ],
    "4": [
     "Shift-70mm_4.3mf",
-    2272190
+    2257435
    ],
    "8": [
     "Shift-70mm_8.3mf",
-    2274934
+    2260354
    ],
    "stl": [
     "Shift-70mm.stl",
-    7579384
+    7554884
    ]
   },
   "angle": 0,
   "yaw": 31,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Shpunt",
   "id": "mole",
   "title": "Шпунт",
-  "nv": 95484,
-  "faces": 191060,
+  "nv": 95237,
+  "faces": 190566,
   "print_mm": [
-   85.2,
-   53.3,
+   85.3,
+   53.4,
    70.0
   ],
   "palettes": {
@@ -844,34 +845,34 @@ const heroes=[
   "files": {
    "0": [
     "Shpunt-70mm.3mf",
-    2710750
+    2667090
    ],
    "4": [
     "Shpunt-70mm_4.3mf",
-    2792490
+    2748404
    ],
    "8": [
     "Shpunt-70mm_8.3mf",
-    2797239
+    2753048
    ],
    "stl": [
     "Shpunt-70mm.stl",
-    9553084
+    9528384
    ]
   },
   "angle": 0,
   "yaw": 29,
-  "revision": 3
+  "revision": 4
  },
  {
   "name": "Taran",
   "id": "rhino",
   "title": "Таран",
-  "nv": 83343,
-  "faces": 166706,
+  "nv": 83299,
+  "faces": 166614,
   "print_mm": [
    70.9,
-   35.2,
+   32.3,
    70.0
   ],
   "palettes": {
@@ -895,23 +896,23 @@ const heroes=[
   "files": {
    "0": [
     "Taran-70mm.3mf",
-    2403826
+    2404048
    ],
    "4": [
     "Taran-70mm_4.3mf",
-    2482870
+    2482540
    ],
    "8": [
     "Taran-70mm_8.3mf",
-    2485427
+    2484982
    ],
    "stl": [
     "Taran-70mm.stl",
-    8335384
+    8330784
    ]
   },
   "angle": 0,
   "yaw": 31,
-  "revision": 3
+  "revision": 4
  }
 ];
