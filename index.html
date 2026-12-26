@@ -4,8 +4,8 @@
 <title>3D-коллекция · Heroes of Blocks</title>
 <meta name="description" content="Поверните фигурки из Heroes of Blocks, выберите раскраску и скачайте 3MF или STL для 3D-печати.">
 <meta name="theme-color" content="#070e1a">
-<link rel="icon" href="art/blocks.png"><link rel="stylesheet" href="style.css?v=18">
-<script src="catalog.js?v=18" defer></script><script src="viewer.min.js" defer></script><script src="ui.js?v=18" defer></script></head>
+<link rel="icon" href="art/blocks.png"><link rel="stylesheet" href="style.css?v=19">
+<script src="catalog.js?v=19" defer></script><script src="viewer.min.js?v=19" defer></script><script src="ui.js?v=19" defer></script></head>
 <body>
 <header><a class="brand" href="https://heroesofblocks.ru/"><img src="art/blocks.png" alt="">Heroes of Blocks</a><span class="division">3D-коллекция</span>
 <a class="headlink" href="https://heroesofblocks.ru/universe">Вселенная ↗</a><a class="git" href="https://github.com/andraw18/heroes-of-blocks-3d">GitHub ↗</a></header>
@@ -13,7 +13,8 @@
 <aside><div class="cap"><h2>Герои</h2><span id="count"></span></div><div class="list" aria-label="Герои" role="group"></div></aside>
 <div class="stage">
 <div class="field"><div class="guide"></div><canvas tabindex="0" aria-label="3D-модель. Вращение мышью, пальцем или стрелками. Масштаб клавишами плюс и минус."></canvas>
-<div class="message" aria-live="polite"></div><img id="fallback" hidden alt=""><button id="art" aria-pressed="false">Оригинал</button>
+<div class="message" aria-live="polite"></div><img id="fallback" hidden alt=""><div id="overlay" hidden><div class="slice"><img alt="" draggable="false"></div><i>‹›</i><input aria-label="Доля оригинала в сравнении" type="range" min="0" max="100" step="0.1" value="50"></div>
+<button id="split" aria-controls="overlay" aria-pressed="false">Сравнить</button><button id="art" aria-pressed="false">Оригинал</button>
 <div class="tools"><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="reset" title="Исходный вид" aria-label="Исходный вид">↺</button></div>
 <div class="angle"><button data-p="home">3D</button><button data-p="front">Спереди</button><button data-p="side">Сбоку</button><button data-p="back">Сзади</button><button data-p="top">Сверху</button></div>
 </div>

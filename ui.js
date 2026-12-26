@@ -6,10 +6,10 @@ let chosen,mode='8',ready=false,seq=0;
 $('#count').textContent=heroes.length;
 const list=$('.list');
 for(const h of heroes){
- const a=document.createElement('a');a.href='#'+h.id;a.innerHTML='<img loading="lazy" src="art/'+h.name+'-3d.webp" alt=""><span>'+h.title+'</span>';list.append(a);
+ const a=document.createElement('a');a.href='#'+h.id;a.innerHTML='<img loading="lazy" src="art/'+h.name+'-3d.webp'+(h.revision?'?v='+h.revision:'')+'" alt=""><span>'+h.title+'</span>';list.append(a);
 }
 const toggle=(set,v,k)=>set.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]===v)));
-const url=(obj,key)=>{let [file,size]=chosen.files[key];obj.href='files/'+file;obj.download=file;obj.querySelector('span').textContent=mb(size)};
+const url=(obj,key)=>{let [file,size]=chosen.files[key];obj.href='files/'+file+(chosen.revision?'?v='+chosen.revision:'');obj.download=file;obj.querySelector('span').textContent=mb(size)};
 function display(){
  toggle(colors,mode,'m');$('#swatches').innerHTML=(mode==='0'?['#dadee5']:chosen.palettes[mode]).map(c=>'<i style="background:'+c+'" title="'+c+'"></i>').join('');
  url($('#primary'),mode);url($('#mono'),'stl');
@@ -17,6 +17,7 @@ function display(){
 }
 function preset(k){if(ready){compare(false);H.pose(k);toggle(cams,k,'p')}}
 function compare(active){
+ endSplit();
  const img=$('#fallback');$('.stage').classList.toggle('original',active);
  $('#art').setAttribute('aria-pressed',String(active));$('#art').textContent=active?'Вернуться к 3D':'Оригинал';
  img.hidden=!active;if(active)img.src='art/'+chosen.name+'.webp';img.alt='Иллюстрация героя '+chosen.title;
@@ -41,8 +42,6 @@ window.addEventListener('hashchange',select);cams.forEach(b=>b.onclick=()=>prese
 $('#plus').onclick=()=>ready&&H.zoomBy(1.2);$('#minus').onclick=()=>ready&&H.zoomBy(1/1.2);$('#reset').onclick=()=>preset('home');
 $('canvas').onkeydown=e=>{if(!ready)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();H.turn(e.key==='ArrowRight'?.2:-.2);toggle(cams,'','p')}else if(e.key==='+'||e.key==='=')H.zoomBy(1.18);else if(e.key==='-')H.zoomBy(1/1.18);else if(e.key==='Home')preset('home')};
 let timer;$('#share').onclick=async()=>{const link=location.href.split('#')[0]+'#'+chosen.id;try{await navigator.clipboard.writeText(link);$('#share span').textContent='Ссылка скопирована';clearTimeout(timer);timer=setTimeout(()=>$('#share span').textContent='Скопировать ссылку',2300)}catch{prompt('Ссылка на фигурку',link)}};
-select();
-
 const bounds={"Rokot": [194, 5, 701, 532, 959, 540], "Vega": [266, 12, 645, 505, 959, 540], "Block": [225, 8, 724, 531, 959, 540], "Klep": [134, 8, 818, 529, 959, 540], "Bastion": [115, 14, 840, 523, 959, 540], "Ten": [29, 10, 901, 530, 959, 540], "Cispy": [216, 10, 742, 527, 959, 540], "Aksi": [185, 61, 772, 478, 959, 540], "Skoba": [32, 20, 933, 510, 959, 540], "Nit": [145, 8, 821, 515, 959, 540], "Batis": [273, 6, 684, 533, 959, 540], "Orbit": [207, 10, 763, 530, 960, 540], "Titan": [104, 5, 840, 534, 960, 540], "Kern": [233, 11, 779, 523, 959, 540], "Runa": [69, 3, 862, 539, 959, 540], "Shift": [290, 6, 666, 532, 959, 540], "Shpunt": [188, 12, 784, 524, 959, 540], "Taran": [220, 5, 694, 532, 959, 540]};
 function fitArtwork(){
  if(!chosen)return;
@@ -52,3 +51,34 @@ function fitArtwork(){
 }
 new ResizeObserver(fitArtwork).observe($('.field'));
 new MutationObserver(fitArtwork).observe($('#fallback'),{attributeFilter:['src','hidden']});
+const overlay=$('#overlay'),wipe=$('#overlay input'),splitBtn=$('#split');
+function endSplit(){
+ overlay.hidden=true;
+ splitBtn.setAttribute('aria-pressed','false');
+ splitBtn.textContent='Сравнить';
+ $('.stage').classList.remove('split');
+}
+function placeSplit(){
+ if(overlay.hidden||!chosen)return;
+ const [l,t,r,b,w,h]=bounds[chosen.name],img=$('#overlay img'),canvas=$('canvas');
+ const vw=canvas.clientWidth,vh=canvas.clientHeight;
+ const k=Math.min(vw/(r-l),vh/(b-t))/1.17;
+ Object.assign(img.style,{width:k*w+'px',height:k*h+'px',left:(canvas.offsetLeft+(vw-k*(l+r))/2)+'px',top:(canvas.offsetTop+(vh-k*(t+b))/2)+'px'});
+}
+function cutAt(value){
+ wipe.value=value;
+ overlay.style.setProperty('--pos',wipe.value+'%');
+ wipe.setAttribute('aria-valuetext',Math.round(wipe.value)+' % оригинала');
+}
+splitBtn.onclick=()=>{
+ if(!ready||!overlay.hidden){endSplit();return}
+ preset('home');
+ const img=$('#overlay img');
+ img.src='art/'+chosen.name+'.webp';img.alt='Оригинал · '+chosen.title;
+ overlay.hidden=false;splitBtn.setAttribute('aria-pressed','true');splitBtn.textContent='Вернуться к 3D';
+ $('.stage').classList.add('split');
+ cutAt(50);placeSplit();wipe.focus({preventScroll:true});
+};
+wipe.oninput=()=>cutAt(wipe.value);
+new ResizeObserver(placeSplit).observe($('canvas'));
+select();
