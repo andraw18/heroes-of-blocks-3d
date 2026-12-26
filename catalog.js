@@ -103,11 +103,11 @@ const heroes=[
   "name": "Block",
   "id": "robot",
   "title": "Блок",
-  "nv": 83361,
-  "faces": 166758,
+  "nv": 97521,
+  "faces": 195114,
   "print_mm": [
-   69.5,
-   27.6,
+   70.9,
+   32.0,
    70.0
   ],
   "palettes": {
@@ -131,24 +131,24 @@ const heroes=[
   "files": {
    "0": [
     "Block-70mm.3mf",
-    2353039
+    2757710
    ],
    "4": [
     "Block-70mm_4.3mf",
-    2432133
+    2850390
    ],
    "8": [
     "Block-70mm_8.3mf",
-    2435336
+    2853419
    ],
    "stl": [
     "Block-70mm.stl",
-    8337984
+    9755784
    ]
   },
   "angle": 0,
-  "yaw": 13,
-  "revision": 4
+  "yaw": 17,
+  "revision": 5
  },
  {
   "name": "Klep",
