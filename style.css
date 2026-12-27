@@ -142,3 +142,8 @@ details[open] summary:after{content:'−'}
 @media(max-width:420px){.division{display:none}.angle button{font-size:13px;padding:0 8px}}
 @media(max-width:359px){.list a{flex-basis:73px}.angle button{font-size:12px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#variants[hidden]{display:none}
+#variants{margin:18px 0 0}
+#variants:not([hidden])+.sizes{margin-top:14px}
+@media(max-width:860px){#variants{margin-top:12px}}

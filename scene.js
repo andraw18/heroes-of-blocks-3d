@@ -34,7 +34,7 @@ function updateShadow(){
 }
 const mat=new T.ShaderMaterial({
  vertexColors:true,
- uniforms:{taranColor:{value:0},bastionColor:{value:0},bastionOrigin:{value:new T.Vector4()},titanColor:{value:0},titanOrigin:{value:new T.Vector4()},blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
+ uniforms:{miniature:{value:0},taranColor:{value:0},bastionColor:{value:0},bastionOrigin:{value:new T.Vector4()},titanColor:{value:0},titanOrigin:{value:new T.Vector4()},blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
  helmetBasis:{value:new T.Matrix3().set(7.4348045,0.0,0.0,0.0,-7.4348045,0.0,0.0,0.0,7.4348045)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
 
  vertexShader:`
@@ -64,6 +64,7 @@ const mat=new T.ShaderMaterial({
   varying vec3 faceNormal;
   uniform highp sampler2D lightDepth;
   uniform float paintView;
+  uniform float miniature;
   uniform float taranColor;
   uniform float bastionColor;
   uniform vec4 bastionOrigin;
@@ -123,6 +124,7 @@ const mat=new T.ShaderMaterial({
    direct+=vec3(1.,.62,.35)*top+vec3(.65,.35,.21)*flank+vec3(.45,.55,.72)*cool;
    vec3 albedo=pow(max(pigment,vec3(0.)),vec3(1./2.2));
 
+   if(miniature>.5)direct=.57*direct+vec3(.454,.43,.39);
    vec3 tint=albedo*sqrt(direct)*vec3(.992,.991,1.);
    float darken=.43;
    if(family==1)tint*=mix(vec3(1.),vec3(.984,.987,1.017),paintView);
@@ -257,7 +259,8 @@ const mat=new T.ShaderMaterial({
          tint+=vec3(.004,.22,.59)*pow(glow,.82)*aperture + vec3(0.,.092,.27)*halo;
        }
      }
-   }else if(family==3 && paintView>.5)tint=mix(tint,vec3(.08,.955,1.),.83);
+   }else if(miniature<.5 && family==3 && paintView>.5)tint=mix(tint,vec3(.08,.955,1.),.83);
+   if(miniature>1.5 && paintView>.5 && albedo.r>.47)tint=mix(tint,albedo*vec3(1.04,1.02,1.0),.48);
    gl_FragColor=vec4(clamp(tint,vec3(0.),vec3(1.)),1.);
   }`
 });
@@ -268,6 +271,8 @@ function paint(k){
  const colors=actor.geometry.attributes.color;const out=colors.array;
  const c=slot[mode];
  const surf=actor.geometry.attributes.finish,ed=actor.geometry.attributes.edgeType;
+ const mini=typeof current.up==='number';
+ mat.uniforms.miniature.value=current.name==='Varezhka'?2:mini?1:0;
  mat.uniforms.paintView.value=mode==='8'?1:0;
  mat.uniforms.taranColor.value=current.name==='Taran' && mode!=='0'?1:0;
  const bastion=current.name==='Bastion' && mode!=='0' && current.origin && current.scale;
@@ -280,7 +285,7 @@ function paint(k){
  mat.uniforms.blockColor.value=paintedBlock?1:0;
  for(let i=0;i<slot.a.length;++i){
   const k=c?c[(i/3)|0]:0;
-  let col=pal[k],a=current.revision?Math.pow(slot.a[i],bastion ? .95 : 1.26):slot.a[i];
+  let col=pal[k],a=current.revision?Math.pow(slot.a[i],current.name==='Varezhka' ? .36 : mini ? .82 : bastion ? .95 : 1.26):slot.a[i];
   const family=mode==='0'?0:bastion&&k===3?3:titan&&k===1?3:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
   const vis=Math.pow(a,.54);
   surf.setXY(i,vis,[.04,.02,.22,.11,.44,.02,.17,.22][k]);
@@ -290,7 +295,7 @@ function paint(k){
  surf.needsUpdate=true;ed.needsUpdate=true;colors.needsUpdate=true;draw();
 }
 async function load(id){
- const num=++request,h=heroes.find(o=>o.name===id)
+ const num=++request,h=heroes.find(o=>o.name===id)||heroes.find(o=>o.loop?.name===id)?.loop;
  const dl=await fetch('models/'+id+'.bin'+(h.revision?'?v='+h.revision:''));if (!dl.ok)throw Error('HTTP '+dl.status);const zip=await dl.arrayBuffer();
  const buf=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
  if(num!==request)return false;
@@ -319,8 +324,8 @@ function refit(keep=false){
  R.setSize(Math.round(r.width*res),Math.round(r.height*res),false);
  const a=current.angle*Math.PI/180;
  const vec=(x,up=.07)=>[Math.sin(a+x),up,Math.cos(a+x)];
- const axial=['Skoba','Block','Shift','Titan','Bastion','Taran'].includes(current.name);
- const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.07,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075,Bastion:.036})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
+ const axial=typeof current.up==='number'||['Skoba','Block','Shift','Titan','Bastion','Taran'].includes(current.name);
+ const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,current.up??({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.07,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075,Bastion:.036})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
  const d=keep?eye.position.clone().sub(ctrl.target).normalize():new T.Vector3(...opts[kind]).normalize();
  eye.up.set(0,1,0);if(!keep)eye.zoom=1;
  ctrl.target.set(0,0,0);eye.position.copy(d).multiplyScalar(260);eye.lookAt(ctrl.target);eye.updateMatrixWorld();
