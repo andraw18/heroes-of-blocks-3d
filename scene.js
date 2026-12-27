@@ -34,7 +34,8 @@ function updateShadow(){
 }
 const mat=new T.ShaderMaterial({
  vertexColors:true,
- uniforms:{paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
+ uniforms:{blockColor:{value:0},helmetPivot:{value:new T.Vector3(-0.8174346,23.5085996,-4.908592)},
+ helmetBasis:{value:new T.Matrix3().set(7.3773147,-0.8927532,-0.2335329,-0.8982239,-7.3784205,-0.1685927,0.2115176,-0.1955029,7.4292232)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
 
  vertexShader:`
   uniform mat4 shadowView;
@@ -63,6 +64,9 @@ const mat=new T.ShaderMaterial({
   varying vec3 faceNormal;
   uniform highp sampler2D lightDepth;
   uniform float paintView;
+  uniform float blockColor;
+  uniform mat3 helmetBasis;
+  uniform vec3 helmetPivot;
   float shadow(){
    float k=0.;float blocker=0.;
    vec2 v=vec2(.73,.68);
@@ -145,7 +149,41 @@ const mat=new T.ShaderMaterial({
 
 
 
-   if(family==3 && paintView>.5)tint=mix(tint,vec3(.08,.955,1.),.83);
+   if(blockColor>.5){
+     // Enamel plates keep their own surface colour in the shadows.
+     vec3 under=vec3(.246,.259,.346)+vec3(.25,.25,.27)*sky;
+     vec3 directB=under+vec3(.94,.91,.86)*key+vec3(.28,.29,.34)*fill+
+                  vec3(.52,.38,.27)*top+vec3(.40,.28,.18)*flank+vec3(.25,.32,.50)*cool;
+     vec3 face=albedo*sqrt(directB)*vec3(1.,.992,1.);
+     // Lift indirect light on the far shoulder and below the cheek guards.
+     face*=1.+.27*(1.-vis)+.080*(1.-key);
+     face=mix(face,face*vec3(.975,1.023,1.05),float(family==2));
+     face*=mix(vec3(1.),vec3(.71,.74,.87),.66*contact);
+     if(family==3) face*=vec3(1.,1.053,1.044);
+     face+=shine*vis*vis*(.32+.46*lacquer)*(1.-.84*contact);
+     face+=vec3(.12,.18,.23)*pow(sat(1.-n.z),4.)*sky*vis;
+     face+=vec3(.047,.063,.078)*pow(sat(n.y),5.)*vis*(1.-contact);
+     vec3 excess=max(face-.894,vec3(0.));
+     tint=min(face,vec3(.894))+.11*(1.-exp(-excess*9.15));
+     // Coordinates are rigidly attached to the helmet, even in side and rear views.
+     vec3 local=helmetBasis*(objectPoint-helmetPivot)+vec3(0.,82.,0.);
+     vec2 q=vec2(abs(local.x),local.y);
+     if(local.z>76. && q.y>127. && q.y<143. && q.x<14. && family==0)
+       tint+=vec3(.093,.098,.13)*vis;
+     if(local.z>56. && q.x<56. && q.y>56. && q.y<119.){
+       float edgeY=q.y+.363*q.x;
+       float aperture=smoothstep(82.,86.,edgeY)*(1.-smoothstep(106.,110.,q.y))*(1.-smoothstep(48.,54.,q.x));
+       float glow=exp(-dot((q-vec2(30.,92.))/vec2(21.,15.),(q-vec2(30.,92.))/vec2(21.,15.)));
+       vec2 b=q-vec2(32.,91.6);
+       vec2 sd=abs(vec2(b.x,b.y+b.x*.346))-vec2(13.7,10.);
+       float halo=aperture*exp(-length(max(sd,vec2(0.)))*.32);
+       if(family==3 && aperture>.43 && q.x>11.){
+         tint=vec3(.018,.783,.99)+vec3(.012,.097,0.)*glow+vec3(.062,.04,0.)*sat(n.y);
+       }else{
+         tint+=vec3(.004,.22,.59)*pow(glow,.82)*aperture + vec3(0.,.092,.27)*halo;
+       }
+     }
+   }else if(family==3 && paintView>.5)tint=mix(tint,vec3(.08,.955,1.),.83);
    gl_FragColor=vec4(clamp(tint,vec3(0.),vec3(1.)),1.);
   }`
 });
@@ -157,10 +195,12 @@ function paint(k){
  const c=slot[mode];
  const surf=actor.geometry.attributes.finish,ed=actor.geometry.attributes.edgeType;
  mat.uniforms.paintView.value=mode==='8'?1:0;
+ const paintedBlock=current.name==='Block' && mode!=='0';
+ mat.uniforms.blockColor.value=paintedBlock?1:0;
  for(let i=0;i<slot.a.length;++i){
   const k=c?c[(i/3)|0]:0;
   let col=pal[k],a=current.revision?Math.pow(slot.a[i],1.26):slot.a[i];
-  const family=mode==='0'?0:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
+  const family=mode==='0'?0:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
   const vis=Math.pow(a,.54);
   surf.setXY(i,vis,[.04,.02,.22,.11,.44,.02,.17,.22][k]);
   ed.setX(i,family*16+(k===2?2:1));
