@@ -34,7 +34,7 @@ function updateShadow(){
 }
 const mat=new T.ShaderMaterial({
  vertexColors:true,
- uniforms:{titanColor:{value:0},titanOrigin:{value:new T.Vector4()},blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
+ uniforms:{taranColor:{value:0},bastionColor:{value:0},bastionOrigin:{value:new T.Vector4()},titanColor:{value:0},titanOrigin:{value:new T.Vector4()},blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
  helmetBasis:{value:new T.Matrix3().set(7.4348045,0.0,0.0,0.0,-7.4348045,0.0,0.0,0.0,7.4348045)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
 
  vertexShader:`
@@ -64,6 +64,9 @@ const mat=new T.ShaderMaterial({
   varying vec3 faceNormal;
   uniform highp sampler2D lightDepth;
   uniform float paintView;
+  uniform float taranColor;
+  uniform float bastionColor;
+  uniform vec4 bastionOrigin;
   uniform float titanColor;
   uniform vec4 titanOrigin;
   uniform float blockColor;
@@ -152,7 +155,45 @@ const mat=new T.ShaderMaterial({
 
 
 
-   if(titanColor>.5){
+
+   if(taranColor>.5){
+     // Warm enamel, a blue bounce under the brow, and a narrow strip light on tile edges.
+     vec3 shell=albedo*sqrt(direct)*vec3(.99,1.,1.02);
+     shell*=mix(vec3(1.),vec3(.71,.74,.87),.53*contact);
+     shell*=.955+.12*(1.-vis)+.058*(1.-key);
+     float bevel=smoothstep(.04,.44,length(fwidth(n)));
+     shell+=vec3(.105,.13,.24)*(1.-vis)*sky;
+     shell+=shine*(.4+.68*bevel)*vis*(1.-.6*contact);
+     shell+=vec3(.23,.32,.50)*rim*vis;
+     shell+=vec3(.6,.65,.82)*pow(roll,3.)*bevel*.46*vis;
+     shell*=1.-.30*smoothstep(.5,1.15,length(fwidth(n)));
+     vec3 excess=max(shell-.90,vec3(0.));
+     tint=min(shell,vec3(.90))+.106*(1.-exp(-excess*9.6));
+   }else if(bastionColor>.5){
+     // The enamel plates are flat. Confine the studio reflections to the chamfers.
+     vec3 keyB=vec3(.183,.218,.271)+.20*sky+vec3(.79,.81,.82)*key+.29*fill+
+               vec3(.51,.43,.38)*top+vec3(.47,.48,.53)*flank+vec3(.41,.44,.51)*cool;
+     vec3 steel=albedo*sqrt(keyB);
+     steel*=mix(vec3(1.),vec3(.70,.71,.75),contact*.52);
+     steel*=.96+.054*(1.-vis);
+     float bevel=smoothstep(.03,.34,length(fwidth(n)));
+     steel+=shine*(.22+1.12*bevel)*vis*(1.-.77*contact);
+     steel+=vec3(.92,.97,1.)*pow(roll,3.)*bevel*.62*vis;
+     steel+=vec3(.24,.27,.31)*rim*vis*(.58+.42*sky);
+     steel*=1.-.48*smoothstep(.49,1.33,length(fwidth(n)));
+     vec3 h=(objectPoint+bastionOrigin.xyz)*bastionOrigin.w;
+     float height=521.-h.y;
+     if(family==3){
+       if(height<41.)steel=mix(steel,vec3(.01,.66,.80),.37);
+       else steel=mix(steel,vec3(.0,.957,1.),.55+.21*vis);
+     }
+     if(height<85. && abs(h.x)<62. && h.z>48.){
+       float halo=exp(-pow(abs(height-55.-.038*h.x)*.085,2.));
+       steel+=vec3(0.,.098,.131)*halo;
+     }
+     vec3 excess=max(steel-.926,vec3(0.));
+     tint=min(steel,vec3(.926))+.08*(1.-exp(-excess*13.));
+   }else if(titanColor>.5){
      // The visor is anchored to the head in millimetres. Keep all other
      // cyan keys lit by the main studio lights, even in eight-colour mode.
      vec3 stone=albedo*sqrt(direct)*vec3(.973,1.016,1.039);
@@ -228,6 +269,10 @@ function paint(k){
  const c=slot[mode];
  const surf=actor.geometry.attributes.finish,ed=actor.geometry.attributes.edgeType;
  mat.uniforms.paintView.value=mode==='8'?1:0;
+ mat.uniforms.taranColor.value=current.name==='Taran' && mode!=='0'?1:0;
+ const bastion=current.name==='Bastion' && mode!=='0' && current.origin && current.scale;
+ mat.uniforms.bastionColor.value=bastion?1:0;
+ if(bastion)mat.uniforms.bastionOrigin.value.set(current.origin[0],current.origin[2],-current.origin[1],current.scale);
  const titan=current.name==='Titan' && mode!=='0' && current.origin && current.scale;
  mat.uniforms.titanColor.value=titan?1:0;
  if(titan)mat.uniforms.titanOrigin.value.set(current.origin[0],current.origin[2],-current.origin[1],current.scale);
@@ -235,8 +280,8 @@ function paint(k){
  mat.uniforms.blockColor.value=paintedBlock?1:0;
  for(let i=0;i<slot.a.length;++i){
   const k=c?c[(i/3)|0]:0;
-  let col=pal[k],a=current.revision?Math.pow(slot.a[i],1.26):slot.a[i];
-  const family=mode==='0'?0:titan&&k===1?3:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
+  let col=pal[k],a=current.revision?Math.pow(slot.a[i],bastion ? .95 : 1.26):slot.a[i];
+  const family=mode==='0'?0:bastion&&k===3?3:titan&&k===1?3:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
   const vis=Math.pow(a,.54);
   surf.setXY(i,vis,[.04,.02,.22,.11,.44,.02,.17,.22][k]);
   ed.setX(i,family*16+(k===2?2:1));
@@ -274,8 +319,8 @@ function refit(keep=false){
  R.setSize(Math.round(r.width*res),Math.round(r.height*res),false);
  const a=current.angle*Math.PI/180;
  const vec=(x,up=.07)=>[Math.sin(a+x),up,Math.cos(a+x)];
- const axial=['Skoba','Block','Shift','Titan'].includes(current.name);
- const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.045,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
+ const axial=['Skoba','Block','Shift','Titan','Bastion','Taran'].includes(current.name);
+ const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.07,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075,Bastion:.036})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
  const d=keep?eye.position.clone().sub(ctrl.target).normalize():new T.Vector3(...opts[kind]).normalize();
  eye.up.set(0,1,0);if(!keep)eye.zoom=1;
  ctrl.target.set(0,0,0);eye.position.copy(d).multiplyScalar(260);eye.lookAt(ctrl.target);eye.updateMatrixWorld();
