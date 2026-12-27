@@ -34,7 +34,7 @@ function updateShadow(){
 }
 const mat=new T.ShaderMaterial({
  vertexColors:true,
- uniforms:{blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
+ uniforms:{titanColor:{value:0},titanOrigin:{value:new T.Vector4()},blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
  helmetBasis:{value:new T.Matrix3().set(7.4348045,0.0,0.0,0.0,-7.4348045,0.0,0.0,0.0,7.4348045)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
 
  vertexShader:`
@@ -64,6 +64,8 @@ const mat=new T.ShaderMaterial({
   varying vec3 faceNormal;
   uniform highp sampler2D lightDepth;
   uniform float paintView;
+  uniform float titanColor;
+  uniform vec4 titanOrigin;
   uniform float blockColor;
   uniform mat3 helmetBasis;
   uniform vec3 helmetPivot;
@@ -149,7 +151,38 @@ const mat=new T.ShaderMaterial({
 
 
 
-   if(blockColor>.5){
+
+   if(titanColor>.5){
+     // The visor is anchored to the head in millimetres. Keep all other
+     // cyan keys lit by the main studio lights, even in eight-colour mode.
+     vec3 stone=albedo*sqrt(direct)*vec3(.973,1.016,1.039);
+     stone*=mix(vec3(1.),vec3(.74,.754,.89),contact*.31);
+     stone*=.96+.09*(1.-vis)+.04*(1.-key);
+     float corner=smoothstep(.28,1.05,length(fwidth(n)));
+     stone*=1.-.33*corner;
+     stone+=vec3(.86,.95,1.)*softSpec*1.13+shine*.48;
+     stone+=vec3(.17,.18,.38)*rim*(.48+.38*sky)*vis;
+     stone+=vec3(.018,.030,.062)*lip*roll;
+     vec3 excess=max(stone-.902,vec3(0.));
+     tint=min(stone,vec3(.902))+.104*(1.-exp(-excess*9.6));
+     vec3 h=(objectPoint+titanOrigin.xyz)*titanOrigin.w;
+     vec3 q=vec3(abs(h.x),521.7-h.y,h.z);
+     float foot=smoothstep(435.,500.,q.y);
+     tint=mix(tint,stone*.91,foot*.65);
+     tint+=vec3(.046,.060,.094)*smoothstep(.78,.97,roll)*sky*pow(vis,.72);
+     tint*=1.-.14*foot-.07*smoothstep(295.,430.,q.y);
+     if(q.x<33. && q.y>21. && q.y<91. && q.z>93.){
+       vec2 p=q.xy-vec2(11.,52.);
+       float e=p.y+p.x*.47;
+       float core=exp(-dot(vec2(p.x/8.1,e/2.95),vec2(p.x/8.1,e/2.95)));
+       float glow=exp(-dot(vec2(p.x/9.,e/7.),vec2(p.x/9.,e/7.)));
+       if(q.z>115. && q.x<19. && family==3 && abs(e)<6.){
+         tint=vec3(.18,.84,1.)+vec3(.76,.19,.12)*core;
+       }else{
+         tint+=vec3(.0,.48,.9)*glow+.092*vec3(.0,.6,.87)*vis;
+       }
+     }
+   }else if(blockColor>.5){
      // Enamel plates keep their own surface colour in the shadows.
      vec3 under=vec3(.246,.259,.346)+vec3(.25,.25,.27)*sky;
      vec3 directB=under+vec3(.94,.91,.86)*key+vec3(.28,.29,.34)*fill+
@@ -195,12 +228,15 @@ function paint(k){
  const c=slot[mode];
  const surf=actor.geometry.attributes.finish,ed=actor.geometry.attributes.edgeType;
  mat.uniforms.paintView.value=mode==='8'?1:0;
+ const titan=current.name==='Titan' && mode!=='0' && current.origin && current.scale;
+ mat.uniforms.titanColor.value=titan?1:0;
+ if(titan)mat.uniforms.titanOrigin.value.set(current.origin[0],current.origin[2],-current.origin[1],current.scale);
  const paintedBlock=current.name==='Block' && mode!=='0';
  mat.uniforms.blockColor.value=paintedBlock?1:0;
  for(let i=0;i<slot.a.length;++i){
   const k=c?c[(i/3)|0]:0;
   let col=pal[k],a=current.revision?Math.pow(slot.a[i],1.26):slot.a[i];
-  const family=mode==='0'?0:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
+  const family=mode==='0'?0:titan&&k===1?3:paintedBlock&&k===3?3:col.r>.72&&col.g>.72&&col.b>.72?1:col.b>.92&&col.g>.63&&col.r<.15?3:col.r>.94&&col.g<.6?4:col.b>col.r*2.9?2:0;
   const vis=Math.pow(a,.54);
   surf.setXY(i,vis,[.04,.02,.22,.11,.44,.02,.17,.22][k]);
   ed.setX(i,family*16+(k===2?2:1));
@@ -238,7 +274,7 @@ function refit(keep=false){
  R.setSize(Math.round(r.width*res),Math.round(r.height*res),false);
  const a=current.angle*Math.PI/180;
  const vec=(x,up=.07)=>[Math.sin(a+x),up,Math.cos(a+x)];
- const axial=['Skoba','Block','Shift'].includes(current.name);
+ const axial=['Skoba','Block','Shift','Titan'].includes(current.name);
  const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.045,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
  const d=keep?eye.position.clone().sub(ctrl.target).normalize():new T.Vector3(...opts[kind]).normalize();
  eye.up.set(0,1,0);if(!keep)eye.zoom=1;
