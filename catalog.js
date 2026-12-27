@@ -103,8 +103,8 @@ const heroes=[
   "name": "Block",
   "id": "robot",
   "title": "Блок",
-  "nv": 94878,
-  "faces": 189872,
+  "nv": 95280,
+  "faces": 190656,
   "print_mm": [
    71.7,
    31.9,
@@ -131,24 +131,29 @@ const heroes=[
   "files": {
    "0": [
     "Block-70mm.3mf",
-    2703943
+    2663046
    ],
    "4": [
     "Block-70mm_4.3mf",
-    2794013
+    2754008
    ],
    "8": [
     "Block-70mm_8.3mf",
-    2796951
+    2757232
    ],
    "stl": [
     "Block-70mm.stl",
-    9493684
+    9532884
    ]
   },
   "angle": 0,
   "yaw": 17,
-  "revision": 6
+  "revision": 7,
+  "origin": [
+   -1.7381134033203125,
+   -5.715607166290283,
+   35.0
+  ]
  },
  {
   "name": "Klep",
@@ -766,10 +771,10 @@ const heroes=[
   "name": "Shift",
   "id": "mech-shift",
   "title": "Шифт",
-  "nv": 75490,
-  "faces": 151096,
+  "nv": 76783,
+  "faces": 153674,
   "print_mm": [
-   56.5,
+   55.6,
    26.8,
    70.0
   ],
@@ -794,24 +799,29 @@ const heroes=[
   "files": {
    "0": [
     "Shift-70mm.3mf",
-    2187898
+    2230973
    ],
    "4": [
     "Shift-70mm_4.3mf",
-    2257435
+    2301621
    ],
    "8": [
     "Shift-70mm_8.3mf",
-    2260354
+    2304552
    ],
    "stl": [
     "Shift-70mm.stl",
-    7554884
+    7683784
    ]
   },
   "angle": 0,
   "yaw": 31,
-  "revision": 4
+  "revision": 5,
+  "origin": [
+   0.0,
+   -1.8398280143737793,
+   35.0
+  ]
  },
  {
   "name": "Shpunt",

@@ -34,8 +34,8 @@ function updateShadow(){
 }
 const mat=new T.ShaderMaterial({
  vertexColors:true,
- uniforms:{blockColor:{value:0},helmetPivot:{value:new T.Vector3(-0.8174346,23.5085996,-4.908592)},
- helmetBasis:{value:new T.Matrix3().set(7.3773147,-0.8927532,-0.2335329,-0.8982239,-7.3784205,-0.1685927,0.2115176,-0.1955029,7.4292232)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
+ uniforms:{blockColor:{value:0},helmetPivot:{value:new T.Vector3(1.7381134,23.9035415,-5.7156072)},
+ helmetBasis:{value:new T.Matrix3().set(7.4348045,0.0,0.0,0.0,-7.4348045,0.0,0.0,0.0,7.4348045)},paintView:{value:1},lightDepth:{value:shadowPass.depthTexture},shadowView:{value:new T.Matrix4().multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)}},
 
  vertexShader:`
   uniform mat4 shadowView;
@@ -238,7 +238,8 @@ function refit(keep=false){
  R.setSize(Math.round(r.width*res),Math.round(r.height*res),false);
  const a=current.angle*Math.PI/180;
  const vec=(x,up=.07)=>[Math.sin(a+x),up,Math.cos(a+x)];
- const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.045,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075})[current.name]??.13),front:vec(0,current.name==="Skoba"?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
+ const axial=['Skoba','Block','Shift'].includes(current.name);
+ const opts={home:current.name==='Rokot'||current.name==='Aksi'?[0,.09,1]:vec(-current.yaw*Math.PI/180,({Kern:.082,Orbit:.06,Shpunt:.046,Batis:.081,Taran:.045,Shift:.15068,Skoba:.21158,Nit:.314,Runa:.035,Titan:.075})[current.name]??.13),front:vec(0,axial?0:.07),back:vec(Math.PI),side:vec(-Math.PI/2),top:vec(0,10000)};
  const d=keep?eye.position.clone().sub(ctrl.target).normalize():new T.Vector3(...opts[kind]).normalize();
  eye.up.set(0,1,0);if(!keep)eye.zoom=1;
  ctrl.target.set(0,0,0);eye.position.copy(d).multiplyScalar(260);eye.lookAt(ctrl.target);eye.updateMatrixWorld();
@@ -247,8 +248,8 @@ function refit(keep=false){
  let l=Infinity,rgt=-Infinity,b=Infinity,t=-Infinity;
  for(let j=0;j<data.length;j+=3){let x=data[j],y=data[j+1],z=data[j+2];
  let u=ax.x*x+ax.y*y+ax.z*z,v=ay.x*x+ay.y*y+ay.z*z;l=Math.min(l,u);rgt=Math.max(rgt,u);b=Math.min(b,v);t=Math.max(t,v)}
- // Centre the two inspection views on the crab's anatomical midline.
- if(current.name==='Skoba' && !keep && (kind==='front'||kind==='top')){
+ // Centre front and top inspection on the model's sagittal plane.
+ if(axial && current.origin && !keep && (kind==='front'||kind==='top')){
   const axis=-current.origin[0], radius=Math.max(rgt-axis,axis-l);
   l=axis-radius;rgt=axis+radius;
  }
