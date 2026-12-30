@@ -1,5 +1,7 @@
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 const canvas=document.querySelector('canvas'),R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
 const world=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,.1,900),ctrl=new OrbitControls(eye,canvas);
 world.add(eye);
@@ -267,6 +269,7 @@ const mat=new T.ShaderMaterial({
 let actor,current,mode="8",slot,request=0,zoom=1;
 function draw(){if(!actor)return;if(current.revision)updateShadow();R.render(world,eye)}
 function paint(k){
+ if(current.inGame)return;
  mode=String(k);const pal=(mode==='0'?['#dadee5']:current.palettes[mode]).map(s=>new T.Color(s));
  const colors=actor.geometry.attributes.color;const out=colors.array;
  const c=slot[mode];
@@ -294,8 +297,32 @@ function paint(k){
  }
  surf.needsUpdate=true;ed.needsUpdate=true;colors.needsUpdate=true;draw();
 }
-async function load(id){
+// The GLB in the viewer is the same file the visitor downloads. Each rigid
+// part stays separate in the file, but drawing them together saves GPU calls.
+const loader=new GLTFLoader();
+const enamel=new T.MeshStandardMaterial({vertexColors:true,metalness:.06,roughness:.48,side:T.DoubleSide});
+async function loadGame(h,num){
+ const {scene}=await loader.loadAsync('files/'+h.files.glb[0]);
+ if(num!==request)return false;
+ scene.updateMatrixWorld(true);
+ const parts=[];
+ scene.traverse(obj=>{
+  if(obj.isMesh)parts.push(obj.geometry.applyMatrix4(obj.matrixWorld));
+ });
+ const g=mergeGeometries(parts);
+ g.computeBoundingBox();
+ const scale=70/(g.boundingBox.max.y-g.boundingBox.min.y);
+ g.center().scale(scale,scale,scale);
+ if(actor){world.remove(actor);actor.geometry.dispose()}
+ slot=null;
+ actor=new T.Mesh(g,enamel);
+ world.add(actor);
+ current={name:h.name,angle:0,yaw:h.game.yaw,inGame:true};
+ return true;
+}
+async function load(id,inGame=false){
  const num=++request,h=heroes.find(o=>o.name===id)||heroes.find(o=>o.loop?.name===id)?.loop;
+ if(inGame)return loadGame(h,num);
  const dl=await fetch('models/'+id+'.bin'+(h.revision?'?v='+h.revision:''));if (!dl.ok)throw Error('HTTP '+dl.status);const zip=await dl.arrayBuffer();
  const buf=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
  if(num!==request)return false;

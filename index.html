@@ -2,16 +2,21 @@
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D-коллекция · Heroes of Blocks</title>
-<meta name="description" content="Поверните фигурки из Heroes of Blocks, выберите раскраску и скачайте 3MF или STL для 3D-печати.">
+<meta name="description" content="Все 38 героев Heroes of Blocks в 3D. Скачайте игровые модели GLB или выберите фигурки для печати в 3MF и STL.">
 <meta name="theme-color" content="#0a0b0d">
 <link rel="preload" href="fonts/blocks-grid.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="art/heroes-blocks.svg"><link rel="stylesheet" href="style.css?v=23">
-<script src="catalog.js?v=26" defer></script><script src="viewer.min.js?v=26" defer></script><script src="ui.js?v=20" defer></script></head>
+<link rel="icon" href="art/heroes-blocks.svg"><link rel="stylesheet" href="style.css?v=27">
+<script src="catalog.js?v=27" defer></script><script src="viewer.min.js?v=27" defer></script><script src="ui.js?v=27" defer></script></head>
 <body>
 <header><a class="brand" aria-label="Heroes of Blocks" href="https://heroesofblocks.ru/"><img src="art/heroes-blocks.svg" alt=""><span class="type-logo"><small>Heroes of</small>Blocks</span></a><span class="division">3D-коллекция</span>
 <a class="headlink" href="https://heroesofblocks.ru/universe">Вселенная ↗</a><a class="git" href="https://github.com/andraw18/heroes-of-blocks-3d">GitHub ↗</a></header>
 <main>
-<aside><div class="cap"><h2>Герои</h2><span id="count"></span></div><div class="list" aria-label="Герои" role="group"></div></aside>
+<aside>
+<div class="modes" id="collection" role="group" aria-label="Коллекция">
+<button id="figures" aria-pressed="true">Фигурки <span id="count"></span></button>
+<button id="game" aria-pressed="false">Из игры <span id="gameCount"></span></button>
+</div>
+<div class="list" aria-label="Герои" role="group"></div></aside>
 <div class="stage">
 <div class="field"><canvas tabindex="0" aria-label="3D-модель. Вращение мышью, пальцем или стрелками. Масштаб клавишами плюс и минус."></canvas>
 <div class="message" aria-live="polite"></div><img id="fallback" hidden alt=""><div id="overlay" hidden><div class="slice"><img alt="" draggable="false"></div><i>‹›</i><input aria-label="Доля оригинала в сравнении" type="range" min="0" max="100" step="0.1" value="50"></div>
@@ -23,6 +28,13 @@
 </div>
 <article>
 <div class="identity"><h1></h1><a id="origin" target="_blank" rel="noopener">В игре ↗</a></div>
+<div id="gamePanel" hidden>
+<div class="gameInfo"><strong>Игровая модель</strong><p>Герой в позе из меню. Детали можно редактировать по отдельности. Модель без анимации.</p></div>
+<a id="glb" class="action" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать GLB<span></span></a>
+<a id="pack" href="files/Heroes-of-Blocks-38-GLB.zip" download>Все 38 героев · ZIP<span>78,3 МБ</span></a>
+<p>Для Blender и других 3D-редакторов с поддержкой цвета вершин.</p>
+</div>
+<div id="printPanel">
 <div class="modes" id="variants" hidden role="group" aria-label="Вариант для печати"><button data-v="body">Фигурка</button><button data-v="loop">С петлёй</button></div>
 <div class="sizes"></div>
 <div class="modes" role="group" aria-label="Количество цветов"><button data-m="0">1 цвет</button><button data-m="4">4 цвета</button><button data-m="8">8 цветов</button></div>
@@ -30,6 +42,8 @@
 <a id="primary" class="action" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать 3MF<span></span></a>
 <a id="mono" download>STL без цвета<span></span></a>
 <details><summary>Как печатать</summary><p>Откройте один файл в слайсере с масштабом 100 %. Для STL выберите миллиметры.</p><p>У цветных 3MF окрашены грани. Проверьте назначение нитей в слайсере. Для монохромной печати выберите «1 цвет» или STL.</p><p id="supports"></p><p>Перед печатью проверьте опоры и мелкие детали по слоям. Пробная печать на принтере не проводилась.</p></details>
+</div>
+<a id="switchView" hidden></a>
 <button id="share"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l2-2a4 4 0 116 6l-3 3m-3 3-2 2a4 4 0 11-6-6l3-3m0 6 8-8"/></svg><span>Скопировать ссылку</span></button>
 </article>
 </main></body></html>
